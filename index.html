@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonLightVisuals — Lautaro Moreno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --magenta:  #1a8cff;
+      --cyan:     #00e5ff;
+      --violet:   #7b2fff;
+      --yellow:   #ffe135;
+      --dark:     #07060d;
+      --dark2:    #100e1e;
+      --mid:      #1a172e;
+      --text:     #e8e4ff;
+      --muted:    #8b86b0;
+      --grad-1:   linear-gradient(135deg, var(--magenta), var(--violet));
+      --grad-2:   linear-gradient(135deg, var(--violet), var(--cyan));
+      --grad-3:   linear-gradient(135deg, var(--cyan), var(--magenta));
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'Space Mono', monospace;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.2rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(7, 6, 13, 0.7);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(123, 47, 255, 0.18);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 0.06em;
+      background: var(--grad-2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 100%;
+      height: 1px; background: var(--cyan);
+      transition: right 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { right: 0; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 520px; height: 520px; background: #1a8cff; top: -120px; left: -160px; animation-delay: 0s; }
+    .orb-2 { width: 420px; height: 420px; background: var(--violet);  bottom: -80px; right: -100px; animation-delay: -4s; }
+    .orb-3 { width: 300px; height: 300px; background: var(--cyan);    top: 40%;  left: 55%; animation-delay: -8s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    .hero-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 0.45rem 1.2rem;
+      border-radius: 100px;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(8px);
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      animation: fadeUp 0.9s 0.15s ease both;
+    }
+
+    .hero-title .line-grad {
+      background: var(--grad-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-title .line-stroke {
+      -webkit-text-stroke: 2px var(--cyan);
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 1.8rem;
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 500px;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+    .hero-sub span { color: var(--text); font-weight: 600; }
+
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 1s 0.45s ease both;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2.2rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      z-index: 1;
+    }
+    .btn-primary {
+      background: var(--grad-1);
+      color: #fff;
+      box-shadow: 0 0 28px rgba(26, 140, 255, 0.45);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 44px rgba(26, 140, 255, 0.7); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.5);
+    }
+    .btn-ghost:hover { background: rgba(0, 229, 255, 0.08); transform: translateY(-3px); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.4rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      animation: fadeUp 1s 0.8s ease both;
+    }
+    .scroll-hint .line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--violet), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.4; transform: scaleY(0.7); }
+    }
+
+    /* ── SECTIONS SHARED ── */
+    section { position: relative; z-index: 1; }
+
+    .section-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 7rem 2rem;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--magenta);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6vw, 5rem);
+      line-height: 1;
+      letter-spacing: 0.03em;
+      margin-bottom: 1.4rem;
+    }
+
+    /* ── SOBRE MÍ ── */
+    #sobre {
+      background: linear-gradient(180deg, var(--dark) 0%, var(--dark2) 100%);
+      border-top: 1px solid rgba(123, 47, 255, 0.12);
+    }
+
+    .sobre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .sobre-visual {
+      position: relative;
+    }
+
+    .sobre-card {
+      background: var(--mid);
+      border: 1px solid rgba(123, 47, 255, 0.25);
+      border-radius: 16px;
+      aspect-ratio: 4/5;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sobre-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--grad-1);
+      opacity: 0.08;
+    }
+
+    .sobre-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: relative;
+      z-index: 0;
+    }
+
+    .sobre-card-badge {
+      position: absolute;
+      bottom: 1.5rem; left: 1.5rem; right: 1.5rem;
+      background: rgba(7, 6, 13, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.2);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+
+    .badge-name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      background: var(--grad-2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge-role {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .sobre-text p {
+      color: var(--muted);
+      font-weight: 300;
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+    .sobre-text p span { color: var(--text); font-weight: 600; }
+
+    .stats-row {
+      display: flex; gap: 2.5rem; margin-top: 2.4rem; flex-wrap: wrap;
+    }
+
+    .stat {
+      display: flex; flex-direction: column;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      line-height: 1;
+      background: var(--grad-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── SERVICIOS ── */
+    #servicios {
+      background: var(--dark2);
+      border-top: 1px solid rgba(0, 229, 255, 0.08);
+    }
+
+    .servicios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+
+    .servicio-card {
+      background: var(--mid);
+      border: 1px solid rgba(123, 47, 255, 0.2);
+      border-radius: 14px;
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      cursor: default;
+    }
+    .servicio-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--grad-1);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .servicio-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(26, 140, 255, 0.5);
+      box-shadow: 0 20px 60px rgba(26, 140, 255, 0.15);
+    }
+    .servicio-card:hover::before { opacity: 0.06; }
+
+    .servicio-icon {
+      font-size: 2.6rem;
+      margin-bottom: 1.2rem;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+    .servicio-title {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.7rem;
+      position: relative; z-index: 1;
+    }
+    .servicio-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 300;
+      position: relative; z-index: 1;
+      line-height: 1.7;
+    }
+
+    .servicio-tag {
+      display: inline-block;
+      margin-top: 1.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 100px;
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      position: relative; z-index: 1;
+    }
+
+    /* ── PORTAFOLIO ── */
+    #portafolio {
+      background: linear-gradient(180deg, var(--dark2) 0%, var(--dark) 100%);
+      border-top: 1px solid rgba(255, 45, 120, 0.08);
+    }
+
+    .portafolio-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .portafolio-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.2rem;
+    }
+
+    .port-item {
+      background: var(--mid);
+      border: 1px solid rgba(123, 47, 255, 0.18);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .port-item:nth-child(1) { grid-column: span 4; }
+    .port-item:nth-child(2) { grid-column: span 4; }
+    .port-item:nth-child(3) { grid-column: span 4; }
+
+    .port-item:hover { transform: scale(1.02); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+
+    .port-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Unique gradient per item */
+    .port-item:nth-child(1) .port-bg { background: linear-gradient(135deg, #001830, #1a8cff 200%); }
+    .port-item:nth-child(2) .port-bg { background: linear-gradient(135deg, #001a30, #00e5ff 200%); }
+    .port-item:nth-child(3) .port-bg { background: linear-gradient(135deg, #0d001a, #7b2fff 200%); }
+    .port-item:nth-child(4) .port-bg { background: linear-gradient(135deg, #001020, #1a8cff 160%); }
+
+    .port-play {
+      width: 56px; height: 56px;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .port-item:hover .port-play { transform: scale(1.15); background: rgba(255,255,255,0.22); }
+
+    .port-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,6,13,0.85) 0%, transparent 60%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.4rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .port-item:hover .port-overlay { opacity: 1; }
+
+    .port-overlay--visible {
+      opacity: 1;
+      background: linear-gradient(to top, rgba(7,6,13,0.92) 0%, rgba(7,6,13,0.3) 100%);
+    }
+
+    .port-desc {
+      font-size: 0.78rem;
+      color: rgba(232, 228, 255, 0.75);
+      font-weight: 300;
+      margin-top: 0.4rem;
+      line-height: 1.5;
+    }
+
+    .port-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+    }
+    .port-cat {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    /* ── CONTACTO ── */
+    #contacto {
+      background: var(--dark);
+      border-top: 1px solid rgba(123, 47, 255, 0.12);
+    }
+
+    .contacto-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .contacto-inner .section-title {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      margin-bottom: 1rem;
+    }
+
+    .contacto-inner p {
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 480px;
+      margin: 0 auto 3rem;
+    }
+
+    .contact-form {
+      display: flex; flex-direction: column; gap: 1.2rem;
+      text-align: left;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.45rem; }
+
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .form-input, .form-textarea {
+      background: var(--mid);
+      border: 1px solid rgba(123, 47, 255, 0.25);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 0.85rem 1.1rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      width: 100%;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(123, 47, 255, 0.18);
+    }
+    .form-textarea { resize: vertical; min-height: 140px; }
+
+    .form-submit {
+      width: 100%;
+      padding: 1.05rem;
+      background: var(--grad-1);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(26, 140, 255, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .form-submit:hover { transform: translateY(-3px); box-shadow: 0 0 44px rgba(26, 140, 255, 0.65); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark2);
+      border-top: 1px solid rgba(123, 47, 255, 0.12);
+      padding: 3rem 2rem;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      background: var(--grad-2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .footer-social {
+      display: flex; justify-content: center; gap: 1.2rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .social-link {
+      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px;
+      background: var(--mid);
+      border: 1px solid rgba(123, 47, 255, 0.25);
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .social-link:hover {
+      border-color: var(--magenta);
+      color: var(--text);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(26, 140, 255, 0.25);
+    }
+
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .footer-copy span {
+      background: var(--grad-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.4rem; }
+      .nav-links { gap: 1.4rem; }
+      .nav-links a { font-size: 0.72rem; }
+
+      .sobre-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .sobre-card { aspect-ratio: 3/2; }
+
+      .form-row { grid-template-columns: 1fr; }
+
+      .port-item:nth-child(1),
+      .port-item:nth-child(2),
+      .port-item:nth-child(3) {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">MoonLightVisuals</a>
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre mí</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#portafolio">Portafolio</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-badge">✦ Editor de Video Profesional</div>
+
+    <h1 class="hero-title">
+      <div class="line-grad">MOON</div>
+      <div class="line-stroke">LIGHT</div>
+      <div class="line-grad">VISUALS</div>
+    </h1>
+
+    <div class="hero-cta">
+      <a href="#portafolio" class="btn btn-primary">Ver mi trabajo</a>
+      <a href="#contacto" class="btn btn-ghost">Hablemos</a>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- SOBRE MÍ -->
+  <section id="sobre">
+    <div class="section-wrap">
+      <div class="sobre-grid">
+        <div class="sobre-visual reveal">
+          <div class="sobre-card">
+            <img src="img/lautaro.jpg" alt="Lautaro Moreno editando video" class="sobre-photo" />
+            <div class="sobre-card-badge">
+              <div class="badge-name">Lautaro Moreno</div>
+              <div class="badge-role">Video Editor · MoonLightVisuals</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sobre-text">
+          <div class="section-label reveal">// Sobre mí</div>
+          <p class="reveal reveal-delay-3">
+            Bajo la marca <span>MoonLightVisuals</span>, trabajo con creadores de contenido, marcas y agencias que buscan ese nivel extra de calidad y creatividad en sus producciones.
+          </p>
+          <div class="stats-row reveal">
+            <div class="stat">
+              <span class="stat-num">+50</span>
+              <span class="stat-label">Proyectos</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">3+</span>
+              <span class="stat-label">Años de exp.</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">100%</span>
+              <span class="stat-label">Compromiso</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="section-wrap">
+      <div class="section-label reveal">// Servicios</div>
+
+
+      <div class="servicios-grid">
+        <div class="servicio-card reveal">
+          <span class="servicio-icon">🤖</span>
+          <div class="servicio-title">Transiciones con IA</div>
+          <p class="servicio-desc">Transiciones dinámicas y creativas generadas con herramientas de inteligencia artificial, para darle un toque único y moderno a cada video.</p>
+          <span class="servicio-tag">IA · Automatización</span>
+        </div>
+
+        <div class="servicio-card reveal reveal-delay-1">
+          <span class="servicio-icon">📱</span>
+          <div class="servicio-title">Contenido para Redes</div>
+          <p class="servicio-desc">Reels, TikToks y Shorts optimizados para cada plataforma. Contenido dinámico con subtítulos animados, transiciones virales y hooks visuales que detienen el scroll.</p>
+          <span class="servicio-tag">Reels · TikTok · Shorts</span>
+        </div>
+
+        <div class="servicio-card reveal reveal-delay-2">
+          <span class="servicio-icon">🎨</span>
+          <div class="servicio-title">Color Grading</div>
+          <p class="servicio-desc">Corrección de color y gradación cinematográfica. Cada proyecto recibe su paleta visual única, desde looks cálidos y orgánicos hasta estéticas frías y de alto contraste.</p>
+          <span class="servicio-tag">LUTs · DaVinci Resolve</span>
+        </div>
+
+        <div class="servicio-card reveal reveal-delay-3">
+          <span class="servicio-icon">✨</span>
+          <div class="servicio-title">Motion Graphics</div>
+          <p class="servicio-desc">Animaciones de texto, intros, outros, lower thirds y efectos visuales que elevan la producción. Tu marca en movimiento, con identidad y estilo propios.</p>
+          <span class="servicio-tag">Motion</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTAFOLIO -->
+  <section id="portafolio">
+    <div class="section-wrap">
+      <div class="portafolio-header">
+        <div>
+          <div class="section-label reveal">// Portafolio</div>
+
+        </div>
+        <a href="#contacto" class="btn btn-ghost reveal reveal-delay-2" style="margin-bottom: 1rem;">Ver todos →</a>
+      </div>
+
+      <div class="portafolio-grid">
+        <div class="port-item reveal">
+          <div class="port-bg">
+            <div class="port-play">▶</div>
+          </div>
+          <div class="port-overlay port-overlay--visible">
+            <div class="port-cat">Proceso de Selección</div>
+            <div class="port-title">Video de Evaluación</div>
+            <div class="port-desc">Video realizado como parte de un proceso de selección para demostrar habilidades de edición. Creado únicamente con fines de evaluación, no formó parte de una campaña comercial.</div>
+          </div>
+        </div>
+
+        <div class="port-item reveal reveal-delay-1">
+          <div class="port-bg">
+            <div class="port-play">▶</div>
+          </div>
+          <div class="port-overlay port-overlay--visible">
+            <div class="port-cat">Redes Sociales</div>
+            <div class="port-title">Reel · Short · TikTok</div>
+            <div class="port-desc">Ejemplo de contenido vertical optimizado para redes sociales.</div>
+          </div>
+        </div>
+
+        <div class="port-item reveal reveal-delay-2">
+          <div class="port-bg">
+            <div class="port-play">▶</div>
+          </div>
+          <div class="port-overlay port-overlay--visible">
+            <div class="port-cat">YouTube</div>
+            <div class="port-title">Video Largo</div>
+            <div class="port-desc">Ejemplo de edición de video de formato largo para YouTube.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="section-wrap">
+      <div class="contacto-inner">
+        <div class="section-label reveal">// Contacto</div>
+        <h2 class="section-title reveal reveal-delay-1">¿Tenés un proyecto?</h2>
+        <p class="reveal reveal-delay-2">Contame en qué estás trabajando y lo hacemos realidad juntos. Respondo dentro de las 24 horas.</p>
+
+        <form class="contact-form reveal reveal-delay-3" id="contactForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="nombre">Tu nombre</label>
+              <input class="form-input" type="text" id="nombre" placeholder="Ej: María González" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Tu email</label>
+              <input class="form-input" type="email" id="email" placeholder="hola@ejemplo.com" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="tipo">Tipo de proyecto</label>
+            <input class="form-input" type="text" id="tipo" placeholder="Ej: Reels para Instagram, edición de documental..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mensaje">Contame más</label>
+            <textarea class="form-textarea" id="mensaje" placeholder="¿De qué trata el proyecto? ¿Cuánto material tenés? ¿Tenés fechas de entrega?" required></textarea>
+          </div>
+
+          <button type="submit" class="form-submit">Enviar mensaje ✦</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">MoonLightVisuals</div>
+
+    <div class="footer-social">
+      <a href="https://instagram.com/" target="_blank" rel="noopener" class="social-link" title="Instagram">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </a>
+    </div>
+
+    <div class="footer-copy">
+      © 2025 <span>MoonLightVisuals</span> · Lautaro Moreno · Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script>
+    // Intersection Observer for scroll reveals
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // Smooth nav highlight
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--text)' : '';
+      });
+    });
+
+    // Form submit
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('.form-submit');
+      btn.textContent = '¡Mensaje enviado! ✓';
+      btn.style.background = 'linear-gradient(135deg, #00e5ff, #7b2fff)';
+      setTimeout(() => {
+        btn.textContent = 'Enviar mensaje ✦';
+        btn.style.background = '';
+        this.reset();
+      }, 3500);
+    });
+  </script>
+</body>
+</html>
