@@ -449,8 +449,9 @@
       border-radius: 12px;
       overflow: hidden;
       position: relative;
-      aspect-ratio: 4/3;
-      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      cursor: default;
       transition: transform 0.3s, box-shadow 0.3s;
     }
 
@@ -458,7 +459,24 @@
     .port-item:nth-child(2) { grid-column: span 4; }
     .port-item:nth-child(3) { grid-column: span 4; }
 
-    .port-item:hover { transform: scale(1.02); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .port-item:hover { transform: scale(1.015); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+
+    .port-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+    }
+
+    .port-item--vertical .port-video-wrap {
+      aspect-ratio: 9/16;
+    }
+
+    .port-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
 
     .port-bg {
       position: absolute; inset: 0;
@@ -484,18 +502,13 @@
     .port-item:hover .port-play { transform: scale(1.15); background: rgba(255,255,255,0.22); }
 
     .port-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(7,6,13,0.85) 0%, transparent 60%);
-      display: flex; flex-direction: column; justify-content: flex-end;
       padding: 1.4rem;
-      opacity: 0;
-      transition: opacity 0.3s;
+      display: flex;
+      flex-direction: column;
     }
-    .port-item:hover .port-overlay { opacity: 1; }
 
     .port-overlay--visible {
       opacity: 1;
-      background: linear-gradient(to top, rgba(7,6,13,0.92) 0%, rgba(7,6,13,0.3) 100%);
     }
 
     .port-desc {
@@ -819,9 +832,16 @@
       </div>
 
       <div class="portafolio-grid">
-        <div class="port-item reveal">
-          <div class="port-bg">
-            <div class="port-play">▶</div>
+        <div class="port-item port-item--vertical reveal">
+          <div class="port-video-wrap">
+            <iframe
+              class="port-video"
+              src="https://www.youtube.com/embed/_uvxM_DYAXQ"
+              title="Video de Evaluación - MoonLightVisuals"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
           </div>
           <div class="port-overlay port-overlay--visible">
             <div class="port-cat">Proceso de Selección</div>
@@ -830,9 +850,16 @@
           </div>
         </div>
 
-        <div class="port-item reveal reveal-delay-1">
-          <div class="port-bg">
-            <div class="port-play">▶</div>
+        <div class="port-item port-item--vertical reveal reveal-delay-1">
+          <div class="port-video-wrap">
+            <iframe
+              class="port-video"
+              src="https://www.youtube.com/embed/Axn0mqaTvEs"
+              title="Reel - MoonLightVisuals"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
           </div>
           <div class="port-overlay port-overlay--visible">
             <div class="port-cat">Redes Sociales</div>
@@ -842,8 +869,15 @@
         </div>
 
         <div class="port-item reveal reveal-delay-2">
-          <div class="port-bg">
-            <div class="port-play">▶</div>
+          <div class="port-video-wrap">
+            <iframe
+              class="port-video"
+              src="https://www.youtube.com/embed/rQmEBfZlepA"
+              title="Video Largo - MoonLightVisuals"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
           </div>
           <div class="port-overlay port-overlay--visible">
             <div class="port-cat">YouTube</div>
